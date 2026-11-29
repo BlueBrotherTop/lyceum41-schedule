@@ -18,11 +18,15 @@ export const DAY_NAMES_SHORT: Record<number, string> = {
   7: "Вс",
 };
 
+export const SCHOOL_TIMEZONE = "Asia/Vladivostok";
+
 export function toIsoDateLocal(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: SCHOOL_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
 }
 
 export function parseIsoDateLocal(isoDate: string): Date {

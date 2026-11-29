@@ -9,6 +9,7 @@ import {
 } from "@/lib/seed-data";
 import type {
   AbsenceRow,
+  AccessRequestRow,
   AllowedEmailRow,
   BellScheduleRow,
   ScheduleBaseRow,
@@ -23,6 +24,7 @@ export interface LocalDatabaseState {
   schedule_base: ScheduleBaseRow[];
   absences: AbsenceRow[];
   schedule_changes: ScheduleChangeRow[];
+  access_requests?: AccessRequestRow[];
 }
 
 const DB_FILE_PATH = path.join(process.cwd(), ".local-db.json");

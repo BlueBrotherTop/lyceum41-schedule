@@ -32,6 +32,7 @@ import {
   type ClassName,
   type ScheduleBaseRow,
   type ScheduleChangeRow,
+  type AccessRequestRow,
   type TeacherRow,
   type UserRole,
 } from "@/types/database";
@@ -43,6 +44,7 @@ interface AdminDashboardClientProps {
   initialBellSchedule: BellScheduleRow[];
   initialTeachers: TeacherRow[];
   initialAllowedEmails: AllowedEmailRow[];
+  initialAccessRequests?: AccessRequestRow[];
   initialScheduleBase: ScheduleBaseRow[];
   initialChanges: ScheduleChangeRow[];
   initialAbsences: AbsenceRow[];
@@ -54,6 +56,7 @@ export function AdminDashboardClient({
   initialBellSchedule,
   initialTeachers,
   initialAllowedEmails,
+  initialAccessRequests = [],
   initialScheduleBase,
   initialChanges,
   initialAbsences,
@@ -64,6 +67,12 @@ export function AdminDashboardClient({
   const [teachers, setTeachers] = useState<TeacherRow[]>(initialTeachers);
   const [allowedEmails, setAllowedEmails] =
     useState<AllowedEmailRow[]>(initialAllowedEmails);
+  const [accessRequests, setAccessRequests] = useState<AccessRequestRow[]>(
+    initialAccessRequests
+  );
+  const [requestTeacherMap, setRequestTeacherMap] = useState<
+    Record<string, string>
+  >({});
   const [scheduleBase, setScheduleBase] =
     useState<ScheduleBaseRow[]>(initialScheduleBase);
   const [changes, setChanges] = useState<ScheduleChangeRow[]>(initialChanges);
@@ -138,6 +147,7 @@ export function AdminDashboardClient({
       const data = (await res.json()) as {
         teachers: TeacherRow[];
         allowedEmails: AllowedEmailRow[];
+        accessRequests?: AccessRequestRow[];
         scheduleBase: ScheduleBaseRow[];
         changes: ScheduleChangeRow[];
         absences: AbsenceRow[];
@@ -145,6 +155,7 @@ export function AdminDashboardClient({
       };
       setTeachers(data.teachers);
       setAllowedEmails(data.allowedEmails);
+      setAccessRequests(data.accessRequests ?? []);
       setScheduleBase(data.scheduleBase);
       setChanges(data.changes);
       setAbsences(data.absences);
@@ -153,6 +164,40 @@ export function AdminDashboardClient({
       setLoading(false);
     }
   }, []);
+
+  const handleAccessRequestAction = async (
+    req: AccessRequestRow,
+    action: "approve" | "reject"
+  ) => {
+    setStatusMsg(null);
+    const teacherId = requestTeacherMap[req.email] || null;
+    const res = await fetch("/api/admin/access-requests", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action,
+        email: req.email,
+        teacher_id: teacherId,
+        full_name: req.full_name,
+      }),
+    });
+    const data = (await res.json()) as { ok?: boolean; error?: string };
+    if (!res.ok) {
+      setStatusMsg({
+        type: "error",
+        text: data.error || "Ошибка обработки заявки",
+      });
+      return;
+    }
+    setStatusMsg({
+      type: "ok",
+      text:
+        action === "approve"
+          ? `Учитель ${req.email} одобрен`
+          : `Заявка ${req.email} отклонена и удалена`,
+    });
+    await loadOverview(selectedDate);
+  };
 
   const handleDateChange = async (nextDate: string) => {
     if (!nextDate) return;
@@ -1144,6 +1189,64 @@ export function AdminDashboardClient({
       {/* ВКЛАДКА 2: БЕЛЫЙ СПИСОК И УЧИТЕЛЯ */}
       {tab === "whitelist" && (
         <div className="space-y-6">
+          {accessRequests.length > 0 && (
+            <section className="rounded-lg border border-[#BFDBFE] bg-[#EFF6FF]">
+              <div className="flex items-center justify-between border-b border-[#BFDBFE] px-4 py-3">
+                <h2 className="text-sm font-semibold text-[#1E3A8A]">
+                  Новые заявки на доступ через Google ({accessRequests.length})
+                </h2>
+              </div>
+              <div className="divide-y divide-[#DBEAFE]">
+                {accessRequests.map((req) => (
+                  <div
+                    key={req.email}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
+                  >
+                    <div>
+                      <div className="font-medium text-[#0F172A]">
+                        {req.full_name || req.email}
+                      </div>
+                      <div className="text-xs text-[#475569]">{req.email}</div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={requestTeacherMap[req.email] ?? ""}
+                        onChange={(e) =>
+                          setRequestTeacherMap((prev) => ({
+                            ...prev,
+                            [req.email]: e.target.value,
+                          }))
+                        }
+                        className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#0F172A]"
+                      >
+                        <option value="">Выберите предмет/кабинет...</option>
+                        {teachers.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.full_name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleAccessRequestAction(req, "approve")}
+                        className="rounded-md bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                      >
+                        Одобрить
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAccessRequestAction(req, "reject")}
+                        className="rounded-md border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2]"
+                      >
+                        Отклонить
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Белый список email */}
           <section className="rounded-lg border border-[#E2E8F0] bg-white">
             <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">

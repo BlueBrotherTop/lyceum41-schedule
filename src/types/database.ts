@@ -119,6 +119,14 @@ export interface EffectiveLesson {
   note: string | null;
 }
 
+export interface AccessRequestRow {
+  email: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  status: "pending" | "rejected";
+  created_at?: string;
+}
+
 export interface ClassDaySchedule {
   class_name: ClassName;
   date: string;

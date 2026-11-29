@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { buildClassDaySchedule } from "@/lib/recalculate";
 import {
   getAbsencesForDate,
+  getAccessRequestsAdmin,
   getAllowedEmailsAdmin,
   getBellSchedule,
   getScheduleBase,
@@ -53,6 +54,7 @@ export default async function AdminPage() {
     bellSchedule,
     teachers,
     allowedEmails,
+    accessRequests,
     scheduleBase,
     changes,
     absences,
@@ -60,6 +62,7 @@ export default async function AdminPage() {
     getBellSchedule(),
     getTeachersAll(),
     getAllowedEmailsAdmin(),
+    getAccessRequestsAdmin(),
     getScheduleBase(),
     getScheduleChangesForDates([defaultDate]),
     getAbsencesForDate(defaultDate),
@@ -84,6 +87,7 @@ export default async function AdminPage() {
         initialBellSchedule={bellSchedule}
         initialTeachers={teachers}
         initialAllowedEmails={allowedEmails}
+        initialAccessRequests={accessRequests}
         initialScheduleBase={scheduleBase}
         initialChanges={changes}
         initialAbsences={absences}

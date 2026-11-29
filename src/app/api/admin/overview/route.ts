@@ -4,6 +4,7 @@ import { getNextSchoolDate, toIsoDateLocal } from "@/lib/date-utils";
 import { buildClassDaySchedule } from "@/lib/recalculate";
 import {
   getAbsencesForDate,
+  getAccessRequestsAdmin,
   getAllowedEmailsAdmin,
   getBellSchedule,
   getScheduleBase,
@@ -33,6 +34,7 @@ export async function GET(request: NextRequest) {
       bellSchedule,
       teachers,
       allowedEmails,
+      accessRequests,
       scheduleBase,
       changes,
       absences,
@@ -40,6 +42,7 @@ export async function GET(request: NextRequest) {
       getBellSchedule(),
       getTeachersAll(),
       getAllowedEmailsAdmin(),
+      getAccessRequestsAdmin(),
       getScheduleBase(),
       getScheduleChangesForDates([date]),
       getAbsencesForDate(date),
@@ -61,6 +64,7 @@ export async function GET(request: NextRequest) {
       bellSchedule,
       teachers,
       allowedEmails,
+      accessRequests,
       scheduleBase,
       changes,
       absences,

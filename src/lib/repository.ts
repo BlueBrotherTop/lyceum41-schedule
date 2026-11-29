@@ -10,6 +10,7 @@ import {
 } from "@/lib/supabase/server";
 import type {
   AbsenceRow,
+  AccessRequestRow,
   AllowedEmailRow,
   BellScheduleRow,
   ClassName,
@@ -681,4 +682,104 @@ export async function deleteScheduleChange(
     .eq("class_name", className)
     .eq("lesson_number", lessonNumber);
   if (error) throw new Error(error.message);
+}
+
+export async function getAccessRequestsAdmin(): Promise<AccessRequestRow[]> {
+  if (!isSupabaseConfigured()) {
+    return (readLocalDb().access_requests ?? []).filter(
+      (r) => r.status === "pending"
+    );
+  }
+  const supabase = await getWriteSupabaseClient();
+  const { data, error } = await supabase
+    .from("access_requests")
+    .select("email, full_name, avatar_url, status, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as AccessRequestRow[];
+}
+
+export async function upsertPendingAccessRequest(input: {
+  email: string;
+  full_name?: string | null;
+  avatar_url?: string | null;
+}): Promise<AccessRequestRow> {
+  const cleanEmail = input.email.trim().toLowerCase();
+  if (!isSupabaseConfigured()) {
+    const db = readLocalDb();
+    const list = db.access_requests ?? [];
+    const existing = list.find((r) => r.email === cleanEmail);
+    const row: AccessRequestRow = {
+      email: cleanEmail,
+      full_name: input.full_name?.trim() || existing?.full_name || null,
+      avatar_url: input.avatar_url || existing?.avatar_url || null,
+      status: "pending",
+      created_at: existing?.created_at || new Date().toISOString(),
+    };
+    db.access_requests = [
+      row,
+      ...list.filter((r) => r.email !== cleanEmail),
+    ];
+    writeLocalDb(db);
+    return row;
+  }
+
+  const supabase = await getWriteSupabaseClient();
+  const { data, error } = await supabase
+    .from("access_requests")
+    .upsert(
+      {
+        email: cleanEmail,
+        full_name: input.full_name?.trim() || null,
+        avatar_url: input.avatar_url || null,
+        status: "pending",
+      },
+      { onConflict: "email" }
+    )
+    .select("email, full_name, avatar_url, status, created_at")
+    .single();
+  if (error) throw new Error(error.message);
+  return data as AccessRequestRow;
+}
+
+export async function deleteAccessRequest(email: string): Promise<void> {
+  const cleanEmail = email.trim().toLowerCase();
+  if (!isSupabaseConfigured()) {
+    const db = readLocalDb();
+    db.access_requests = (db.access_requests ?? []).filter(
+      (r) => r.email !== cleanEmail
+    );
+    writeLocalDb(db);
+    return;
+  }
+
+  const supabase = await getWriteSupabaseClient();
+  const { error } = await supabase
+    .from("access_requests")
+    .delete()
+    .eq("email", cleanEmail);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteSupabaseAuthUserByEmail(
+  email: string
+): Promise<void> {
+  if (!isSupabaseConfigured() || !hasServiceRoleKey()) return;
+  try {
+    const cleanEmail = email.trim().toLowerCase();
+    const admin = createAdminSupabaseClient();
+    const { data } = await admin.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+    const match = data?.users?.find(
+      (u) => u.email?.trim().toLowerCase() === cleanEmail
+    );
+    if (match) {
+      await admin.auth.admin.deleteUser(match.id);
+    }
+  } catch {
+    // Игнорируем, если удаление из auth.users не удалось
+  }
 }

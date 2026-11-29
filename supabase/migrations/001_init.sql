@@ -84,6 +84,22 @@ create table if not exists public.schedule_changes (
 
 create index if not exists idx_schedule_changes_date on public.schedule_changes (date);
 
+-- 6b. Заявки на доступ (через Google OAuth до одобрения завучем)
+create table if not exists public.access_requests (
+  email text primary key,
+  full_name text,
+  avatar_url text,
+  status text not null default 'pending' check (status in ('pending', 'rejected')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.access_requests enable row level security;
+grant select, insert, update, delete on public.access_requests to authenticated;
+grant all on public.access_requests to service_role;
+drop policy if exists "access_requests_admin_all" on public.access_requests;
+create policy "access_requests_admin_all" on public.access_requests
+  for all using (public.is_admin_user()) with check (public.is_admin_user());
+
 -- 7. Вспомогательные функции авторизации и RLS
 create or replace function public.current_user_email()
 returns text

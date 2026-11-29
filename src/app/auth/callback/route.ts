@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
-import { getAllowedEmailEntry } from "@/lib/repository";
+import {
+  getAllowedEmailEntry,
+  upsertPendingAccessRequest,
+} from "@/lib/repository";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -19,8 +22,29 @@ export async function GET(request: NextRequest) {
 
   const allowed = await getAllowedEmailEntry(data.user.email);
   if (!allowed) {
+    const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+    const fullName =
+      typeof meta.full_name === "string"
+        ? meta.full_name
+        : typeof meta.name === "string"
+        ? meta.name
+        : null;
+    const avatarUrl =
+      typeof meta.avatar_url === "string"
+        ? meta.avatar_url
+        : typeof meta.picture === "string"
+        ? meta.picture
+        : null;
+
+    await upsertPendingAccessRequest({
+      email: data.user.email,
+      full_name: fullName,
+      avatar_url: avatarUrl,
+    });
     await supabase.auth.signOut();
-    return NextResponse.redirect(`${origin}/login?error=not_whitelisted`);
+    return NextResponse.redirect(
+      `${origin}/login?pending=1&email=${encodeURIComponent(data.user.email)}`
+    );
   }
 
   return NextResponse.redirect(
