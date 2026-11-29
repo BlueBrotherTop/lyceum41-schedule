@@ -6,13 +6,13 @@ import type {
 } from "@/types/database";
 
 export const DEFAULT_BELL_SCHEDULE: BellScheduleRow[] = [
-  { lesson_number: 1, start_time: "08:30", end_time: "09:10" },
-  { lesson_number: 2, start_time: "09:20", end_time: "10:00" },
-  { lesson_number: 3, start_time: "10:15", end_time: "10:55" },
-  { lesson_number: 4, start_time: "11:10", end_time: "11:50" },
-  { lesson_number: 5, start_time: "12:05", end_time: "12:45" },
-  { lesson_number: 6, start_time: "12:55", end_time: "13:35" },
-  { lesson_number: 7, start_time: "13:45", end_time: "14:25" },
+  { lesson_number: 1, start_time: "08:00", end_time: "08:40" },
+  { lesson_number: 2, start_time: "08:50", end_time: "09:30" },
+  { lesson_number: 3, start_time: "09:40", end_time: "10:20" },
+  { lesson_number: 4, start_time: "10:40", end_time: "11:20" },
+  { lesson_number: 5, start_time: "11:30", end_time: "12:10" },
+  { lesson_number: 6, start_time: "12:20", end_time: "13:00" },
+  { lesson_number: 7, start_time: "13:10", end_time: "13:50" },
 ];
 
 export const SEED_TEACHERS: TeacherRow[] = [
