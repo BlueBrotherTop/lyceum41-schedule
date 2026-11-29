@@ -17,6 +17,7 @@ import {
   getIsoDayOfWeek,
   getNextSchoolDate,
   getRuOrdinalGenitive,
+  getSchoolNowMinutes,
   timeToMinutes,
 } from "@/lib/date-utils";
 import type {
@@ -76,15 +77,13 @@ export function TeacherDashboardClient({
     text: string;
   } | null>(null);
 
-  const [nowMinutes, setNowMinutes] = useState<number>(() => {
-    const d = new Date();
-    return d.getHours() * 60 + d.getMinutes();
-  });
+  const [nowMinutes, setNowMinutes] = useState<number>(() =>
+    getSchoolNowMinutes()
+  );
 
   useEffect(() => {
     const id = setInterval(() => {
-      const d = new Date();
-      setNowMinutes(d.getHours() * 60 + d.getMinutes());
+      setNowMinutes(getSchoolNowMinutes());
     }, 30_000);
     return () => clearInterval(id);
   }, []);

@@ -20,6 +20,18 @@ export const DAY_NAMES_SHORT: Record<number, string> = {
 
 export const SCHOOL_TIMEZONE = "Asia/Vladivostok";
 
+export function getSchoolNowMinutes(d: Date = new Date()): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: SCHOOL_TIMEZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+  return hour * 60 + minute;
+}
+
 export function toIsoDateLocal(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: SCHOOL_TIMEZONE,

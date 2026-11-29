@@ -22,6 +22,7 @@ import {
   formatRuDateShort,
   getIsoDayOfWeek,
   getRuOrdinalGenitive,
+  getSchoolNowMinutes,
   getSchoolWeekDates,
   timeToMinutes,
   toIsoDateLocal,
@@ -69,17 +70,15 @@ export function PublicScheduleClient({
   const [loading, setLoading] = useState<boolean>(false);
   const [exporting, setExporting] = useState<boolean>(false);
   const [exportNote, setExportNote] = useState<string | null>(null);
-  const [nowMinutes, setNowMinutes] = useState<number>(() => {
-    const d = new Date();
-    return d.getHours() * 60 + d.getMinutes();
-  });
+  const [nowMinutes, setNowMinutes] = useState<number>(() =>
+    getSchoolNowMinutes()
+  );
 
   const exportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const id = setInterval(() => {
-      const d = new Date();
-      setNowMinutes(d.getHours() * 60 + d.getMinutes());
+      setNowMinutes(getSchoolNowMinutes());
     }, 30_000);
     return () => clearInterval(id);
   }, []);
