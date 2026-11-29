@@ -161,6 +161,23 @@ as $$
     );
 $$;
 
+-- Права доступа на уровне схемы и таблиц (RLS регулирует построчный доступ поверх этих грантов)
+grant usage on schema public to anon, authenticated, service_role;
+
+grant select on public.bell_schedule to anon, authenticated;
+grant select on public.schedule_base to anon, authenticated;
+grant select on public.schedule_changes to anon, authenticated;
+
+grant select, insert, update, delete on public.bell_schedule to authenticated;
+grant select, insert, update, delete on public.teachers to authenticated;
+grant select, insert, update, delete on public.allowed_emails to authenticated;
+grant select, insert, update, delete on public.schedule_base to authenticated;
+grant select, insert, update, delete on public.absences to authenticated;
+grant select, insert, update, delete on public.schedule_changes to authenticated;
+
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
 -- Включаем Row Level Security на всех таблицах
 alter table public.bell_schedule enable row level security;
 alter table public.teachers enable row level security;
